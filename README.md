@@ -37,8 +37,6 @@ Os documentos apresentam contexto, personas, objetivos, regras, limites, visão 
 - [Arquitetura do MeuControle](.agents/spec/spec-001-arquitetura-meu-controle.md).
 - [Reserva de skills](.agents/skill/leia-me.txt) e [reserva de guardrails](.agents/guardrails/leia-me.txt).
 
-Para a entrega no Canvas, baixe a versão publicada pelo menu **Code → Download ZIP** do GitHub e envie o arquivo na tarefa correspondente.
-
 ## Escopo e situação
 
 Esta entrega cobre as **Sprints 1, 2 e 3**, cujas atividades foram fornecidas. Os documentos descrevem o sistema a construir; não representam um MVP já implementado. Os enunciados específicos das Sprints 4 e 5 ainda não foram fornecidos. A matriz de continuidade orienta a especificação e a implementação futuras, sem declarar essas entregas concluídas.
