@@ -1,0 +1,99 @@
+classDiagram
+direction TB
+class Usuario {
+  +UUID id
+  +String nome
+  +String emailNormalizado
+  -String senhaHash
+  +alterarSenha(novoHash)
+}
+class Categoria {
+  +UUID id
+  +UUID usuarioId
+  +String nome
+  +String nomeNormalizado
+  +OrigemCategoria origem
+  +validarNome()
+}
+class Despesa {
+  +UUID id
+  +UUID usuarioId
+  +UUID categoriaId
+  +Dinheiro valor
+  +Date data
+  +String descricao
+  +validar()
+}
+class Dinheiro {
+  <<valueObject>>
+  +Integer centavos
+  +String moeda
+  +somar(outro) Dinheiro
+}
+class Periodo {
+  <<valueObject>>
+  +Date inicioInclusivo
+  +Date fimExclusivo
+  +contem(data) Boolean
+  +mesAtual(hoje) Periodo
+}
+class Sessao {
+  +UUID id
+  +UUID usuarioId
+  -String tokenHash
+  +DateTime expiraEm
+  +DateTime revogadaEm
+  +estaValida(agora) Boolean
+  +revogar(agora)
+}
+class RecuperacaoSenha {
+  +UUID id
+  +UUID usuarioId
+  -String tokenHash
+  +DateTime expiraEm
+  +DateTime usadaEm
+  +estaValida(agora) Boolean
+  +consumir(agora)
+}
+class AutenticacaoService {
+  <<applicationService>>
+  +cadastrar(nome, email, senha)
+  +entrar(email, senha)
+  +sair(sessaoId)
+  +solicitarRedefinicao(email)
+  +redefinirSenha(token, novaSenha)
+}
+class ServicoEmail {
+  <<interface>>
+  +enviarRedefinicao(email, link)
+}
+class Dashboard {
+  <<readModel>>
+  +Periodo periodo
+  +Dinheiro totalMensal
+  +DespesaResumo[] recentes
+}
+class RelatorioPorCategoria {
+  <<readModel>>
+  +Periodo periodo
+  +Dinheiro total
+  +ItemCategoria[] itens
+}
+Usuario "1" -- "0..*" Categoria : possui
+Usuario "1" -- "0..*" Despesa : registra
+Categoria "1" -- "0..*" Despesa : classifica
+Usuario "1" -- "0..*" Sessao : acessa por
+Usuario "1" -- "0..*" RecuperacaoSenha : solicita
+Despesa "1" *-- "1" Dinheiro : valor
+Dashboard "1" *-- "1" Periodo : intervalo
+Dashboard "1" *-- "1" Dinheiro : total
+RelatorioPorCategoria "1" *-- "1" Periodo : intervalo
+RelatorioPorCategoria "1" *-- "1" Dinheiro : total
+Dashboard ..> Despesa : consulta
+RelatorioPorCategoria ..> Despesa : agrega
+RelatorioPorCategoria ..> Categoria : agrupa por
+AutenticacaoService ..> Usuario
+AutenticacaoService ..> Sessao
+AutenticacaoService ..> RecuperacaoSenha
+AutenticacaoService ..> Categoria : inicia padroes
+AutenticacaoService ..> ServicoEmail

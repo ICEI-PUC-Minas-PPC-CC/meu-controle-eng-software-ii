@@ -1,0 +1,2 @@
+Diretório reservado para as skills do projeto nas próximas atividades.
+Este arquivo mantém o diretório versionável no Git. Nenhuma skill foi definida nesta etapa.

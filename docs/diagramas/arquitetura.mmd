@@ -1,0 +1,13 @@
+flowchart TB
+  pessoa[Usuário no navegador] --> ui[Frontend React e TypeScript]
+  ui -->|HTTPS / JSON / cookie de sessão| entrada
+  subgraph backend[Monólito modular — Node.js e TypeScript]
+    entrada[Middleware de sessão e Controllers Express]
+    entrada -->|DTO e identidade autenticada| app[Services de aplicação]
+    app -->|Invariantes e cálculos| dominio[Domínio: entidades, VOs e ResumoFinanceiro]
+    app --> portas[Interfaces: Repository, Hash, Relógio e Email]
+    infra[Adaptadores: SQL, hash, relógio e SMTP] -.->|implementam| portas
+  end
+  infra -->|SQL parametrizado / transações| db[(PostgreSQL)]
+  infra -->|SMTP com TLS| email[Provedor de e-mail]
+  email -->|Link de redefinição| pessoa

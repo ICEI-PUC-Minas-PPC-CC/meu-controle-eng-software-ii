@@ -1,0 +1,37 @@
+sequenceDiagram
+  actor U as Usuário
+  participant F as Frontend
+  participant C as Middleware / DespesaController
+  participant S as DespesaService
+  participant Q as ConsultaFinanceiraService
+  participant R as Repositories SQL
+  participant D as Domínio
+  participant B as PostgreSQL
+  U->>F: Informa valor e categoria
+  F->>C: POST /api/despesas + cookie
+  C->>R: Validar sessão opaca
+  R->>B: Buscar hash de token e validade
+  B-->>R: Sessão
+  R-->>C: Identidade autenticada
+  C->>S: registrar(usuarioId, DTO)
+  S->>R: Buscar categoria por id e usuarioId
+  R->>B: SELECT com escopo do proprietário
+  B-->>R: Categoria
+  R-->>S: Categoria própria ou ausente
+  S->>D: Construir Dinheiro e Despesa válida
+  D-->>S: Despesa
+  S->>R: Salvar despesa
+  R->>B: INSERT com FK de categoria e usuário
+  B-->>R: Registro confirmado
+  R-->>S: Despesa persistida
+  S-->>C: DTO sem dados sensíveis
+  C-->>F: 201 Created
+  F->>C: GET /api/dashboard
+  C->>Q: Consultar dashboard(usuarioId)
+  Q->>R: Consultar total e recentes do usuário/mês
+  R->>B: Agregação e lista no mesmo snapshot
+  B-->>R: Valores
+  R-->>Q: Projeções
+  Q-->>C: Dashboard
+  C-->>F: 200 OK
+  F-->>U: Confirmação e resumo atualizado

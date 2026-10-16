@@ -1,0 +1,75 @@
+classDiagram
+direction LR
+class Usuario {
+  <<aggregateRoot>>
+  id
+  nome
+  emailNormalizado
+  senhaHash
+}
+class Categoria {
+  <<aggregateRoot>>
+  id
+  usuarioId
+  nome
+  nomeNormalizado
+  origem
+}
+class Despesa {
+  <<aggregateRoot>>
+  id
+  usuarioId
+  categoriaId
+  data
+  descricao
+}
+class Dinheiro {
+  <<valueObject>>
+  centavos
+  moedaBRL
+}
+class Periodo {
+  <<valueObject>>
+  inicioInclusivo
+  fimExclusivo
+}
+class Sessao {
+  <<aggregateRoot>>
+  usuarioId
+  tokenHash
+  expiraEm
+  revogadaEm
+}
+class RecuperacaoSenha {
+  <<aggregateRoot>>
+  usuarioId
+  tokenHash
+  expiraEm
+  usadaEm
+}
+class ResumoFinanceiro {
+  <<domainService>>
+  totalizar(valores)
+  calcularPercentual(parte, total)
+}
+class Dashboard {
+  <<readModel>>
+  totalMensal
+  recentes
+}
+class RelatorioPorCategoria {
+  <<readModel>>
+  total
+  itens
+}
+Usuario "1" -- "0..*" Categoria : proprietario
+Usuario "1" -- "0..*" Despesa : proprietario
+Categoria "1" -- "0..*" Despesa : referencia por ID
+Usuario "1" -- "0..*" Sessao
+Usuario "1" -- "0..*" RecuperacaoSenha
+Despesa "1" *-- "1" Dinheiro
+Dashboard "1" *-- "1" Periodo
+RelatorioPorCategoria "1" *-- "1" Periodo
+Dashboard ..> ResumoFinanceiro
+RelatorioPorCategoria ..> ResumoFinanceiro
+ResumoFinanceiro ..> Dinheiro

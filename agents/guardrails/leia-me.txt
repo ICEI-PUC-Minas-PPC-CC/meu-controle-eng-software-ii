@@ -1,0 +1,2 @@
+Diretório reservado para os guardrails do projeto nas próximas atividades.
+Este arquivo mantém o diretório versionável no Git. Nenhum guardrail foi definido nesta etapa.
