@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCUMENTOS = [ROOT / 'README.md', ROOT / 'GLOSSARY.md', *sorted((ROOT / 'docs').rglob('*.md'))]
 BASE_AGENTS = ROOT / '.agents'
 if not (BASE_AGENTS / 'documentos-dominio' / 'dominio-problema.md').is_file():
+    BASE_AGENTS = ROOT / 'agents'
+if not (BASE_AGENTS / 'documentos-dominio' / 'dominio-problema.md').is_file():
     BASE_AGENTS = ROOT / 'entrega-ddd-sdd' / '.agents'
 DOCUMENTOS.extend(sorted(BASE_AGENTS.rglob('*.md')))
 DIAGRAMAS = {
@@ -65,7 +67,37 @@ for historia in ('H1.1', 'H1.2', 'H1.3', 'H2.1', 'H3.1', 'H4.1', 'H5.1'):
         if not re.search(r'\| ' + re.escape(historia) + r'(?: |\s*\|)', conteudo):
             ERROS.append(f'História ausente na {nome}: {historia}')
 
+arquivo_casos = ROOT / 'docs' / 'testes' / 'casos-de-teste.md'
+conteudo_casos = arquivo_casos.read_text(encoding='utf-8') if arquivo_casos.is_file() else ''
+blocos_casos = re.findall(
+    r'^### (CT-\d{3}) — .*?(?=^### CT-\d{3} — |^## 6\.|\Z)',
+    conteudo_casos,
+    re.M | re.S,
+)
+if len(blocos_casos) < 8:
+    ERROS.append(f'Quantidade insuficiente de casos de teste: {len(blocos_casos)}')
+if len(blocos_casos) != len(set(blocos_casos)):
+    ERROS.append('Identificador de caso de teste duplicado')
+for campo in (
+    '**Requisito relacionado:**',
+    '**Prioridade:**',
+    '**Tipo:**',
+    '**Pré-condições:**',
+    '**Dados de entrada:**',
+    '**Passos:**',
+    '**Resultado esperado:**',
+):
+    quantidade = conteudo_casos.count(campo)
+    if quantidade < len(blocos_casos):
+        ERROS.append(
+            f'Campo obrigatório ausente em caso de teste: {campo} '
+            f'({quantidade}/{len(blocos_casos)})'
+        )
+
 if ERROS:
     print('\n'.join(ERROS), file=sys.stderr)
     sys.exit(1)
-print(f'OK: {len(DOCUMENTOS)} documentos, links locais, 4 diagramas sincronizados e 7 histórias rastreadas.')
+print(
+    f'OK: {len(DOCUMENTOS)} documentos, links locais, 4 diagramas sincronizados, '
+    f'7 histórias rastreadas e {len(blocos_casos)} casos de teste documentados.'
+)

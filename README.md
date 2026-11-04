@@ -10,6 +10,7 @@ Projeto individual de Lucas Sampaio, do curso de Ciência da Computação da PUC
 | 2 — Classes e relacionamentos | [Modelo de classes, relacionamentos e justificativas](docs/sprint-2/modelagem-classes.md) | Diagrama visível no documento; [fonte Mermaid](docs/diagramas/classes.mmd) |
 | 3 — Domínio | [DDD, agregados, objetos de valor e regras de negócio](docs/sprint-3/modelagem-dominio.md) | Diagrama visível no documento; [fonte Mermaid](docs/diagramas/dominio.mmd) |
 | 3 — Arquitetura | [Componentes, comunicação REST e decisões](docs/sprint-3/arquitetura.md) | Diagramas visíveis no documento; fontes de [arquitetura](docs/diagramas/arquitetura.mmd) e [sequência](docs/diagramas/registro-despesa.mmd) |
+| Testes — Planejamento | [Casos de teste funcionais e de regras de negócio](docs/testes/casos-de-teste.md) | 13 casos positivos, negativos e de valores-limite; execução pendente do MVP |
 
 Consulte também o [glossário do negócio](GLOSSARY.md), a [matriz de continuidade entre as sprints](docs/rastreabilidade.md) e o [registro das decisões e pendências](docs/decisoes.md).
 
@@ -18,7 +19,7 @@ Consulte também o [glossário do negócio](GLOSSARY.md), a [matriz de continuid
 A documentação de DDD e SDD está organizada na raiz do repositório:
 
 ```text
-.agents/
+agents/
 ├── documentos-dominio/
 │   └── dominio-problema.md
 ├── spec/
@@ -32,10 +33,10 @@ A documentação de DDD e SDD está organizada na raiz do repositório:
 
 Os documentos apresentam contexto, personas, objetivos, regras, limites, visão geral e arquitetura. Os arquivos `leia-me.txt` mantêm os diretórios de uso futuro versionáveis. Os nomes dos novos arquivos e diretórios seguem kebab-case.
 
-- [Domínio do problema](.agents/documentos-dominio/dominio-problema.md).
-- [Visão geral do sistema](.agents/spec/spec-000-visao-geral-sistema.md).
-- [Arquitetura do MeuControle](.agents/spec/spec-001-arquitetura-meu-controle.md).
-- [Reserva de skills](.agents/skill/leia-me.txt) e [reserva de guardrails](.agents/guardrails/leia-me.txt).
+- [Domínio do problema](agents/documentos-dominio/dominio-problema.md).
+- [Visão geral do sistema](agents/spec/spec-000-visao-geral-sistema.md).
+- [Arquitetura do MeuControle](agents/spec/spec-001-arquitetura-meu-controle.md).
+- [Reserva de skills](agents/skill/leia-me.txt) e [reserva de guardrails](agents/guardrails/leia-me.txt).
 
 ## Escopo e situação
 
