@@ -24,7 +24,7 @@ Pessoas esquecem pequenos gastos e encontram dificuldade em manter ferramentas c
 | H4.1 | Consultar dashboard. | Total mensal e dez registros mais recentes do mês, com estado vazio. | RN08, RN10, RN13 |
 | H5.1 | Consultar relatório por categoria. | Totais e gráfico consistentes com o dashboard; consulta aos registros de uma categoria. | RN09, RN10, RN13 |
 
-As histórias completas e responsabilidades estão na [Sprint 1](../../docs/sprint-1/analise-requisitos.md). Os IDs de regras referem-se ao documento de domínio; não estabelecem uma segunda numeração.
+As histórias completas e responsabilidades estão na [Sprint 1](../../docs/sprint-1/analise-requisitos.md). Os IDs de regras referem-se à [SPEC-001 — Modelagem do domínio](spec-001-modelagem-dominio.md); não estabelecem uma segunda numeração.
 
 ## Jornada principal
 
@@ -58,7 +58,8 @@ As metas ainda não foram verificadas em software funcional.
 
 - `documentos-dominio/dominio-problema.md` registra contexto, linguagem, objetivos e regras.
 - Este arquivo define a visão geral e os limites do produto.
-- [SPEC-001](spec-001-arquitetura-meu-controle.md) define a arquitetura proposta e suas responsabilidades.
+- [SPEC-001 — Modelagem do domínio](spec-001-modelagem-dominio.md) define entidades, objetos de valor, regras, serviços e repositórios.
+- A [especificação de arquitetura](spec-001-arquitetura-meu-controle.md) define a organização técnica e as responsabilidades dos componentes; será renumerada para refletir a sequência das specs.
 - `skill` e `guardrails` ficam reservados para as próximas atividades, com arquivos de texto que permitem seu versionamento.
 
 No desenvolvimento orientado por especificações, cada funcionalidade deverá ter contrato, validações, fluxos alternativos e critérios de aceite antes da implementação correspondente. A rastreabilidade seguirá história → regra → especificação → código → evidência. A existência desta estrutura ainda não significa que todas as especificações funcionais estejam concluídas.
