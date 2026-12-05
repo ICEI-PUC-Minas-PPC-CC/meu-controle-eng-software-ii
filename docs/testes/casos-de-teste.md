@@ -2,13 +2,13 @@
 
 ## 1. Objetivo e escopo
 
-Este documento define casos de teste para verificar as histórias de usuário e as regras de negócio do MeuControle. Os cenários foram derivados da [análise de requisitos](../sprint-1/analise-requisitos.md), da [modelagem do domínio](../sprint-3/modelagem-dominio.md) e dos [contratos REST da arquitetura](../../agents/spec/spec-001-arquitetura-meu-controle.md).
+Este documento define casos de teste para verificar as histórias de usuário e as regras de negócio do MeuControle. Os cenários foram derivados da [análise de requisitos](../sprint-1/analise-requisitos.md), da [modelagem do domínio](../sprint-3/modelagem-dominio.md) e dos [contratos REST da arquitetura](../../.agents/spec/spec-001-arquitetura-meu-controle.md).
 
 Foram selecionadas as funcionalidades de cadastro, autenticação, recuperação de senha, registro de despesas, categorias, dashboard e relatório por categoria. Os casos cobrem fluxos positivos, negativos, segurança entre contas e valores-limite.
 
 ## 2. Estado da execução
 
-Na data de elaboração, 3 de novembro de 2026, o repositório contém a baseline de requisitos, domínio e arquitetura, mas não contém frontend, backend ou ambiente executável. A própria [visão geral do sistema](../../agents/spec/spec-000-visao-geral-sistema.md) registra o estado como “sem MVP implementado”. Portanto:
+Na data de elaboração, 3 de novembro de 2026, o repositório contém a baseline de requisitos, domínio e arquitetura, mas não contém frontend, backend ou ambiente executável. A própria [visão geral do sistema](../../.agents/spec/spec-000-visao-geral-sistema.md) registra o estado como “sem MVP implementado”. Portanto:
 
 - **Resultado obtido:** não se aplica nesta entrega.
 - **Status de todos os casos:** não executado — aguardando implementação.

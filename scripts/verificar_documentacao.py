@@ -8,10 +8,6 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENTOS = [ROOT / 'README.md', ROOT / 'GLOSSARY.md', *sorted((ROOT / 'docs').rglob('*.md'))]
 BASE_AGENTS = ROOT / '.agents'
-if not (BASE_AGENTS / 'documentos-dominio' / 'dominio-problema.md').is_file():
-    BASE_AGENTS = ROOT / 'agents'
-if not (BASE_AGENTS / 'documentos-dominio' / 'dominio-problema.md').is_file():
-    BASE_AGENTS = ROOT / 'entrega-ddd-sdd' / '.agents'
 DOCUMENTOS.extend(sorted(BASE_AGENTS.rglob('*.md')))
 DIAGRAMAS = {
     'classes.mmd': 'docs/sprint-2/modelagem-classes.md',
