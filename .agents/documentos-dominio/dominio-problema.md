@@ -109,4 +109,4 @@ Ainda precisam ser definidos detalhes dos contratos de cada funcionalidade, vers
 
 ## Relação com as especificações
 
-A [visão geral](../spec/spec-000-visao-geral-sistema.md) delimita funcionalidades e critérios de continuidade. A [especificação de arquitetura](../spec/spec-001-arquitetura-meu-controle.md) define componentes, dependências e comunicação. Mudanças de regra devem manter esses documentos e a [matriz de rastreabilidade](../../docs/rastreabilidade.md) coerentes antes de orientar o código.
+A [visão geral](../spec/spec-000-visao-geral-sistema.md) delimita funcionalidades e critérios de continuidade. A [especificação de arquitetura](../spec/spec-002-arquitetura-meu-controle.md) define componentes, dependências e comunicação. Mudanças de regra devem manter esses documentos e a [matriz de rastreabilidade](../../docs/rastreabilidade.md) coerentes antes de orientar o código.

@@ -20,7 +20,8 @@ ERROS = []
 for caminho in (
     'documentos-dominio/dominio-problema.md',
     'spec/spec-000-visao-geral-sistema.md',
-    'spec/spec-001-arquitetura-meu-controle.md',
+    'spec/spec-001-modelagem-dominio.md',
+    'spec/spec-002-arquitetura-meu-controle.md',
     'skill/leia-me.txt',
     'guardrails/leia-me.txt',
 ):

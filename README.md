@@ -24,18 +24,20 @@ A documentação de DDD e SDD está organizada na raiz do repositório:
 │   └── dominio-problema.md
 ├── spec/
 │   ├── spec-000-visao-geral-sistema.md
-│   └── spec-001-arquitetura-meu-controle.md
+│   ├── spec-001-modelagem-dominio.md
+│   └── spec-002-arquitetura-meu-controle.md
 ├── skill/
 │   └── leia-me.txt
 └── guardrails/
     └── leia-me.txt
 ```
 
-Os documentos apresentam contexto, personas, objetivos, regras, limites, visão geral e arquitetura. Os arquivos `leia-me.txt` mantêm os diretórios de uso futuro versionáveis. Os nomes dos novos arquivos e diretórios seguem kebab-case.
+Os documentos apresentam contexto, personas, objetivos, regras, limites, visão geral, modelagem do domínio e arquitetura. Os arquivos `leia-me.txt` mantêm os diretórios de uso futuro versionáveis. Os nomes dos novos arquivos e diretórios seguem kebab-case.
 
 - [Domínio do problema](.agents/documentos-dominio/dominio-problema.md).
 - [Visão geral do sistema](.agents/spec/spec-000-visao-geral-sistema.md).
-- [Arquitetura do MeuControle](.agents/spec/spec-001-arquitetura-meu-controle.md).
+- [Modelagem do domínio](.agents/spec/spec-001-modelagem-dominio.md).
+- [Arquitetura do MeuControle](.agents/spec/spec-002-arquitetura-meu-controle.md).
 - [Reserva de skills](.agents/skill/leia-me.txt) e [reserva de guardrails](.agents/guardrails/leia-me.txt).
 
 ## Escopo e situação

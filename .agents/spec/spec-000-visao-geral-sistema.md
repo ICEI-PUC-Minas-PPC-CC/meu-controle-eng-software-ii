@@ -59,7 +59,7 @@ As metas ainda não foram verificadas em software funcional.
 - `documentos-dominio/dominio-problema.md` registra contexto, linguagem, objetivos e regras.
 - Este arquivo define a visão geral e os limites do produto.
 - [SPEC-001 — Modelagem do domínio](spec-001-modelagem-dominio.md) define entidades, objetos de valor, regras, serviços e repositórios.
-- A [especificação de arquitetura](spec-001-arquitetura-meu-controle.md) define a organização técnica e as responsabilidades dos componentes; será renumerada para refletir a sequência das specs.
+- [SPEC-002 — Arquitetura do MeuControle](spec-002-arquitetura-meu-controle.md) define a organização técnica, as responsabilidades dos componentes e sua comunicação REST.
 - `skill` e `guardrails` ficam reservados para as próximas atividades, com arquivos de texto que permitem seu versionamento.
 
 No desenvolvimento orientado por especificações, cada funcionalidade deverá ter contrato, validações, fluxos alternativos e critérios de aceite antes da implementação correspondente. A rastreabilidade seguirá história → regra → especificação → código → evidência. A existência desta estrutura ainda não significa que todas as especificações funcionais estejam concluídas.

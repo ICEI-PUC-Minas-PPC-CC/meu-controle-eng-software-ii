@@ -2,7 +2,7 @@
 
 ## 1. Objetivo e escopo
 
-Este documento define casos de teste para verificar as histórias de usuário e as regras de negócio do MeuControle. Os cenários foram derivados da [análise de requisitos](../sprint-1/analise-requisitos.md), da [modelagem do domínio](../sprint-3/modelagem-dominio.md) e dos [contratos REST da arquitetura](../../.agents/spec/spec-001-arquitetura-meu-controle.md).
+Este documento define casos de teste para verificar as histórias de usuário e as regras de negócio do MeuControle. Os cenários foram derivados da [análise de requisitos](../sprint-1/analise-requisitos.md), da [modelagem do domínio](../sprint-3/modelagem-dominio.md) e dos [contratos REST da arquitetura](../../.agents/spec/spec-002-arquitetura-meu-controle.md).
 
 Foram selecionadas as funcionalidades de cadastro, autenticação, recuperação de senha, registro de despesas, categorias, dashboard e relatório por categoria. Os casos cobrem fluxos positivos, negativos, segurança entre contas e valores-limite.
 

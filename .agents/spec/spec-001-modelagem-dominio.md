@@ -95,7 +95,7 @@ Esses serviços coordenam identidade, transações, relógio, repositórios e do
 | `RecuperacaoSenhaRepository` | `salvar`, `buscarPorTokenHash`, `consumirSeValido`, `invalidarDoUsuario` | Consumo condicional e atômico impede reutilização concorrente. |
 | `ConsultaFinanceiraRepository` | `resumirMes`, `agruparPorCategoria`, `listarPorCategoria` | Consulta projeções por usuário e período; não persiste uma nova entidade. |
 
-Repository é uma porta do domínio/aplicação. A implementação SQL pertence à infraestrutura definida na especificação de arquitetura.
+Repository é uma porta do domínio/aplicação. A implementação SQL pertence à infraestrutura definida na [SPEC-002 — Arquitetura](spec-002-arquitetura-meu-controle.md).
 
 ## 8. Regras de negócio e invariantes
 
@@ -255,9 +255,9 @@ Esses cenários orientam especificações funcionais e testes futuros; não repr
 ## 14. Rastreabilidade e documentos relacionados
 
 - [SPEC-000 — Visão geral](spec-000-visao-geral-sistema.md).
+- [SPEC-002 — Arquitetura do MeuControle](spec-002-arquitetura-meu-controle.md).
 - [Análise dos requisitos](../../docs/sprint-1/analise-requisitos.md).
 - [Modelagem de classes da Sprint 2](../../docs/sprint-2/modelagem-classes.md).
 - [Modelagem do domínio da Sprint 3](../../docs/sprint-3/modelagem-dominio.md).
 - [Matriz de rastreabilidade](../../docs/rastreabilidade.md).
 - [Casos de teste planejados](../../docs/testes/casos-de-teste.md).
-

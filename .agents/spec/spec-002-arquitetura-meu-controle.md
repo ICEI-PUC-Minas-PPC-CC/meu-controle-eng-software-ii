@@ -1,16 +1,26 @@
-# SPEC-001 — Arquitetura do MeuControle
+# SPEC-002 — Arquitetura do MeuControle
 
-## Objetivo e estado
+## 1. Objetivo, escopo e estado
 
-Definir a organização técnica que deve preservar as regras do [domínio](../documentos-dominio/dominio-problema.md) e atender ao escopo da [SPEC-000](spec-000-visao-geral-sistema.md). Esta é uma arquitetura proposta; não descreve uma aplicação já implementada ou implantada.
+Definir a organização técnica que deve preservar as regras da [SPEC-001 — Modelagem do domínio](spec-001-modelagem-dominio.md) e atender ao escopo da [SPEC-000 — Visão geral](spec-000-visao-geral-sistema.md). Esta é uma arquitetura proposta; não descreve uma aplicação já implementada ou implantada.
 
-## Estilo e stack
+O documento estabelece responsabilidades, dependências, comunicação REST, persistência, transações e segurança para o MeuControle. O [domínio do problema](../documentos-dominio/dominio-problema.md) continua sendo a referência para linguagem e objetivos, enquanto esta especificação define como os componentes técnicos cooperam sem absorver regras de negócio indevidas.
+
+## 2. Estilo arquitetural, stack e justificativas
 
 O sistema será um monólito modular em camadas, com interface web responsiva e API REST. A stack proposta é React/TypeScript no frontend, Node.js/TypeScript com Express no backend e PostgreSQL como banco relacional. Frontend e API serão publicados sob a mesma origem HTTPS. Versões, bibliotecas de persistência/gráficos, hospedagem e provedor de e-mail ainda serão fixados.
 
 A escolha permite que um único desenvolvedor implemente e opere o MVP, mantendo regras isoladas de transporte e persistência. Transações locais e restrições relacionais atendem ao cadastro e à recuperação de senha. Microsserviços, filas distribuídas e totais sincronizados por eventos acrescentariam complexidade sem necessidade identificada neste escopo.
 
-## Componentes e comunicação
+| Decisão | Justificativa | Consequência / alternativa adiada |
+| --- | --- | --- |
+| Monólito modular em camadas | O escopo é restrito, o desenvolvimento é individual e as principais consistências são transacionais. | Reduz implantação e operação; microsserviços só serão reconsiderados mediante necessidade comprovada de escala ou autonomia. |
+| API REST separada da interface | Torna os contratos HTTP explícitos e permite que formulários e gráficos evoluam sem acoplar regras ao React. | Mantém frontend e backend distintos; HTML renderizado no servidor permanece alternativa válida, mas não adotada. |
+| PostgreSQL | Oferece restrições relacionais, transações e agregações exatas adequadas a proprietário, categorias e despesas. | O esquema e os índices precisam evoluir por migrações; banco por módulo não é necessário nesta etapa. |
+| Dependências apontando para portas | Permite testar aplicação e domínio sem Express, SQL ou SMTP. | Adaptadores são conectados em um ponto de composição e não podem ser importados pelo domínio. |
+| Projeções calculadas na leitura | Evita divergência entre despesas e totais exibidos. | Dashboard e relatório consultam a mesma fonte; materialização poderá ser avaliada somente após medição. |
+
+## 3. Componentes, camadas e comunicação
 
 ```mermaid
 flowchart TB
@@ -26,7 +36,7 @@ flowchart TB
   I -->|SMTP com TLS| E[Provedor de e-mail]
 ```
 
-As setas contínuas mostram chamadas/dados. A seta pontilhada indica implementação de contratos. O service chama uma porta cuja implementação é injetada na inicialização. Domínio e aplicação não importam framework HTTP, driver SQL ou biblioteca SMTP.
+As setas contínuas mostram chamadas/dados. A seta pontilhada indica implementação de contratos. O Service chama uma porta cuja implementação é injetada na inicialização. Domínio e aplicação não importam framework HTTP, driver SQL ou biblioteca SMTP.
 
 | Camada / componente | Responsabilidade |
 | --- | --- |
@@ -43,7 +53,16 @@ As setas contínuas mostram chamadas/dados. A seta pontilhada indica implementa�
 
 Identidade/Acesso, Categorias, Despesas e Consultas Financeiras são módulos internos do mesmo contexto delimitado. As raízes de agregado referenciam outras raízes por ID. Dashboard e relatório são projeções de leitura; não possuem tabelas de totais independentes. Entidades não desenham gráficos nem acessam banco diretamente.
 
-## Contratos REST da baseline
+### 3.1 Regras de dependência entre componentes
+
+1. O Frontend envia HTTPS/JSON e recebe DTOs; ele não acessa Repository nem banco.
+2. Middleware autentica a sessão e entrega uma identidade confiável ao Controller.
+3. Controller valida a forma da requisição, chama exatamente o caso de uso necessário no Service e converte resultados em HTTP.
+4. Service coordena entidades, objetos de valor, Repository e serviços externos; regras invariantes permanecem no domínio.
+5. Repository é uma interface consumida pelo domínio/aplicação; o adaptador SQL implementa o contrato na infraestrutura.
+6. O ponto de composição cria as implementações e as injeta, preservando o sentido das dependências.
+
+## 4. Contratos REST da baseline
 
 | Método / rota | Finalidade | História |
 | --- | --- | --- |
@@ -64,7 +83,7 @@ usuarioId é obtido da sessão, nunca confiado ao corpo da requisição. Datas c
 
 Erros seguem 400 para formato/tipo inválido, 422 para validações, 401 para autenticação, 404 para recurso inexistente ou de outro proprietário, 409 para duplicidade e 429 para excesso de tentativas. Respostas não expõem hash, token interno ou stack trace. Formatos completos, paginação e exemplos por rota serão detalhados nas especificações funcionais.
 
-## Persistência e transações
+## 5. Persistência e transações
 
 PostgreSQL persiste as entidades, com e-mail normalizado único, nome de categoria normalizado único por usuário e despesa com valor positivo. Uma chave estrangeira composta entre despesa e categoria inclui usuarioId, impedindo associação entre proprietários distintos.
 
@@ -72,13 +91,57 @@ Cadastro e categorias iniciais compartilham uma transação. Redefinição conso
 
 Índices por usuário/data e usuário/categoria/data apoiam consultas. Agregações e somas são feitas com aritmética exata. Após salvar uma despesa, a interface consulta novamente o resumo; o backend continua sendo a fonte dos totais.
 
-## Autenticação e segurança
+## 6. Autenticação e segurança
 
 Senhas serão protegidas com Argon2id, com custo a definir e medir. Tokens de sessão e recuperação serão opacos e aleatórios, com pelo menos 256 bits, persistidos somente em hash. Sessão expira em 24 h; token de recuperação, em 30 min e após uso. A redefinição invalida os acessos anteriores.
 
 Cookie de sessão terá `HttpOnly`, `Secure`, `SameSite=Lax` e `Path=/`. Requisições mutáveis exigem proteção CSRF e verificação de origem. A API impõe o escopo do proprietário em todas as operações. Recuperação não revela se o e-mail existe. HTTPS é obrigatório no ambiente publicado; as particularidades do ambiente local serão documentadas na implementação.
 
-## Organização proposta do código
+## 7. Sequência de comunicação: registrar despesa
+
+```mermaid
+sequenceDiagram
+  actor U as Usuário
+  participant F as Frontend
+  participant C as Middleware / DespesaController
+  participant S as DespesaService
+  participant Q as ConsultaFinanceiraService
+  participant R as Repositories SQL
+  participant D as Domínio
+  participant B as PostgreSQL
+  U->>F: Informa valor e categoria
+  F->>C: POST /api/despesas + cookie
+  C->>R: Validar sessão opaca
+  R->>B: Buscar hash de token e validade
+  B-->>R: Sessão
+  R-->>C: Identidade autenticada
+  C->>S: registrar(usuarioId, DTO)
+  S->>R: Buscar categoria por id e usuarioId
+  R->>B: SELECT com escopo do proprietário
+  B-->>R: Categoria
+  R-->>S: Categoria própria ou ausente
+  S->>D: Construir Dinheiro e Despesa válida
+  D-->>S: Despesa
+  S->>R: Salvar despesa
+  R->>B: INSERT com FK de categoria e usuário
+  B-->>R: Registro confirmado
+  R-->>S: Despesa persistida
+  S-->>C: DTO sem dados sensíveis
+  C-->>F: 201 Created
+  F->>C: GET /api/dashboard
+  C->>Q: Consultar dashboard(usuarioId)
+  Q->>R: Consultar total e recentes do usuário/mês
+  R->>B: Agregação e lista no mesmo snapshot
+  B-->>R: Valores
+  R-->>Q: Projeções
+  Q-->>C: Dashboard
+  C-->>F: 200 OK
+  F-->>U: Confirmação e resumo atualizado
+```
+
+Sessão inválida interrompe o fluxo antes do Service; categoria ausente ou de outra conta retorna 404; dados inválidos retornam 422. Uma falha na persistência não gera confirmação definitiva. Após o 201, o Frontend consulta novamente o dashboard, evitando manter um total paralelo como fonte de verdade.
+
+## 8. Organização proposta do código
 
 ```text
 frontend/src/
@@ -92,8 +155,10 @@ backend/migrations/
 
 Essas pastas descrevem a organização futura do código e não fazem parte da criação exigida nesta atividade. A estrutura entregue agora está em `.agents/documentos-dominio`, `.agents/spec`, `.agents/skill` e `.agents/guardrails`.
 
-## Verificação e decisões pendentes
+## 9. Diagramas, rastreabilidade e decisões pendentes
 
 As futuras verificações devem cobrir cálculos exatos, datas, unicidade, isolamento entre contas, consumo concorrente de token e fluxos completos. Desempenho, usabilidade, disponibilidade e capacidade dependem de ambiente e cenários definidos, sem garantias antecipadas.
 
-A [arquitetura da Sprint 3](../../docs/sprint-3/arquitetura.md) contém o detalhamento complementar e a sequência de registro. Os [diagramas de classes](../../docs/sprint-2/modelagem-classes.md), o [modelo de domínio](../../docs/sprint-3/modelagem-dominio.md) e a [matriz](../../docs/rastreabilidade.md) preservam o encadeamento das decisões. Alterações nesta especificação exigem revisão desses documentos quando afetados.
+A [arquitetura da Sprint 3](../../docs/sprint-3/arquitetura.md) contém o detalhamento complementar. Os diagramas incorporados nesta especificação correspondem às fontes Mermaid de [arquitetura](../../docs/diagramas/arquitetura.mmd) e [sequência de registro](../../docs/diagramas/registro-despesa.mmd). Os [diagramas de classes](../../docs/sprint-2/modelagem-classes.md), o [modelo de domínio](../../docs/sprint-3/modelagem-dominio.md) e a [matriz](../../docs/rastreabilidade.md) preservam o encadeamento das decisões. Alterações nesta especificação exigem revisão desses documentos quando afetados.
+
+Permanecem pendentes para a etapa de implementação: versões exatas das bibliotecas, mecanismo de migração/consulta, biblioteca de gráficos, provedor de e-mail, hospedagem e parâmetros medidos de hash e limites de tentativas. Essas escolhas não alteram as fronteiras Controller → Service → domínio/Repository estabelecidas aqui.
