@@ -15,10 +15,19 @@ SPECS = {
     'arquitetura': BASE_AGENTS / 'spec' / 'spec-002-arquitetura-meu-controle.md',
 }
 DIAGRAMAS = {
-    'classes.mmd': 'docs/sprint-2/modelagem-classes.md',
-    'dominio.mmd': 'docs/sprint-3/modelagem-dominio.md',
-    'arquitetura.mmd': 'docs/sprint-3/arquitetura.md',
-    'registro-despesa.mmd': 'docs/sprint-3/arquitetura.md',
+    'classes.mmd': ('docs/sprint-2/modelagem-classes.md',),
+    'dominio.mmd': (
+        'docs/sprint-3/modelagem-dominio.md',
+        '.agents/spec/spec-001-modelagem-dominio.md',
+    ),
+    'arquitetura.mmd': (
+        'docs/sprint-3/arquitetura.md',
+        '.agents/spec/spec-002-arquitetura-meu-controle.md',
+    ),
+    'registro-despesa.mmd': (
+        'docs/sprint-3/arquitetura.md',
+        '.agents/spec/spec-002-arquitetura-meu-controle.md',
+    ),
 }
 ERROS = []
 
@@ -124,15 +133,24 @@ for documento in DOCUMENTOS:
     if '<!-- diagrama:' in conteudo:
         ERROS.append(f'Diagrama ainda não inserido em {documento.relative_to(ROOT)}')
 
-for nome, destino in DIAGRAMAS.items():
+for nome, destinos in DIAGRAMAS.items():
     fonte = ROOT / 'docs' / 'diagramas' / nome
-    documento = ROOT / destino
-    if not fonte.is_file() or not documento.is_file():
+    if not fonte.is_file():
         ERROS.append(f'Fonte ou documento ausente: {nome}')
         continue
-    blocos = re.findall(r'```mermaid\n(.*?)\n```', documento.read_text(encoding='utf-8'), re.S)
-    if fonte.read_text(encoding='utf-8').strip() not in [bloco.strip() for bloco in blocos]:
-        ERROS.append(f'Diagrama divergente do documento: {nome}')
+    fonte_mermaid = fonte.read_text(encoding='utf-8').strip()
+    for destino in destinos:
+        documento = ROOT / destino
+        if not documento.is_file():
+            ERROS.append(f'Fonte ou documento ausente: {nome} -> {destino}')
+            continue
+        blocos = re.findall(
+            r'```mermaid\n(.*?)\n```',
+            documento.read_text(encoding='utf-8'),
+            re.S,
+        )
+        if fonte_mermaid not in [bloco.strip() for bloco in blocos]:
+            ERROS.append(f'Diagrama divergente: {nome} -> {destino}')
 
 matriz = (ROOT / 'docs' / 'rastreabilidade.md').read_text(encoding='utf-8')
 analise = (ROOT / 'docs' / 'sprint-1' / 'analise-requisitos.md').read_text(encoding='utf-8')
@@ -173,6 +191,6 @@ if ERROS:
     sys.exit(1)
 print(
     f'OK: {len(DOCUMENTOS)} documentos, 3 specs da Sprint 3 com 8 itens, '
-    f'links locais, 4 diagramas sincronizados, 7 histórias, 13 regras de negócio '
+    f'links locais, 4 fontes Mermaid em 7 incorporações, 7 histórias, 13 regras de negócio '
     f'e {len(blocos_casos)} casos de teste documentados.'
 )

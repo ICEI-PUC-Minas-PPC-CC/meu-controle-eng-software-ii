@@ -24,16 +24,18 @@ A escolha permite que um único desenvolvedor implemente e opere o MVP, mantendo
 
 ```mermaid
 flowchart TB
-  U[Usuário no navegador] --> F[Frontend React / TypeScript]
-  F -->|HTTPS / JSON / cookie| C[Middleware e Controllers]
-  subgraph B[Backend modular]
-    C --> A[Services de aplicação]
-    A --> D[Domínio: entidades e objetos de valor]
-    A --> P[Portas: repositórios e serviços externos]
-    I[Adaptadores de infraestrutura] -.->|implementam| P
+  pessoa[Usuário no navegador] --> ui[Frontend React e TypeScript]
+  ui -->|HTTPS / JSON / cookie de sessão| entrada
+  subgraph backend[Monólito modular — Node.js e TypeScript]
+    entrada[Middleware de sessão e Controllers Express]
+    entrada -->|DTO e identidade autenticada| app[Services de aplicação]
+    app -->|Invariantes e cálculos| dominio[Domínio: entidades, VOs e ResumoFinanceiro]
+    app --> portas[Interfaces: Repository, Hash, Relógio e Email]
+    infra[Adaptadores: SQL, hash, relógio e SMTP] -.->|implementam| portas
   end
-  I -->|SQL parametrizado| DB[(PostgreSQL)]
-  I -->|SMTP com TLS| E[Provedor de e-mail]
+  infra -->|SQL parametrizado / transações| db[(PostgreSQL)]
+  infra -->|SMTP com TLS| email[Provedor de e-mail]
+  email -->|Link de redefinição| pessoa
 ```
 
 As setas contínuas mostram chamadas/dados. A seta pontilhada indica implementação de contratos. O Service chama uma porta cuja implementação é injetada na inicialização. Domínio e aplicação não importam framework HTTP, driver SQL ou biblioteca SMTP.
