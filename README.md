@@ -54,6 +54,6 @@ As histórias de usuário, os conceitos do negócio e os requisitos não funcion
 
 Os documentos são Markdown e os diagramas usam blocos `mermaid`, renderizados pelo GitHub. Cada diagrama também possui uma fonte `.mmd` editável. Ao alterar uma fonte, atualize o bloco correspondente no documento para manter as duas representações iguais.
 
-Execute `python3 scripts/verificar_documentacao.py` para verificar links locais, presença das sete histórias na rastreabilidade e sincronização dos diagramas. Isso verifica a integridade documental; não substitui a revisão das regras pelo autor.
+Execute `python3 scripts/verificar_documentacao.py` para verificar as três specs e os oito itens da atividade, links locais, histórias e regras rastreadas e sincronização dos diagramas. Isso verifica a integridade documental; não substitui a revisão das regras pelo autor.
 
 Repositório do projeto: [meu-controle-eng-software-ii](https://github.com/ICEI-PUC-Minas-PPC-CC/meu-controle-eng-software-ii).

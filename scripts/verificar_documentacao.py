@@ -9,6 +9,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCUMENTOS = [ROOT / 'README.md', ROOT / 'GLOSSARY.md', *sorted((ROOT / 'docs').rglob('*.md'))]
 BASE_AGENTS = ROOT / '.agents'
 DOCUMENTOS.extend(sorted(BASE_AGENTS.rglob('*.md')))
+SPECS = {
+    'visao': BASE_AGENTS / 'spec' / 'spec-000-visao-geral-sistema.md',
+    'dominio': BASE_AGENTS / 'spec' / 'spec-001-modelagem-dominio.md',
+    'arquitetura': BASE_AGENTS / 'spec' / 'spec-002-arquitetura-meu-controle.md',
+}
 DIAGRAMAS = {
     'classes.mmd': 'docs/sprint-2/modelagem-classes.md',
     'dominio.mmd': 'docs/sprint-3/modelagem-dominio.md',
@@ -16,6 +21,9 @@ DIAGRAMAS = {
     'registro-despesa.mmd': 'docs/sprint-3/arquitetura.md',
 }
 ERROS = []
+
+if (ROOT / 'agents').exists():
+    ERROS.append('Estrutura duplicada: use somente .agents/ na raiz')
 
 for caminho in (
     'documentos-dominio/dominio-problema.md',
@@ -32,6 +40,75 @@ for caminho in (
 for arquivo in BASE_AGENTS.rglob('*'):
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+)?', arquivo.name):
         ERROS.append(f'Nome fora do padrão kebab-case: {arquivo.name}')
+
+conteudo_specs = {
+    nome: arquivo.read_text(encoding='utf-8') if arquivo.is_file() else ''
+    for nome, arquivo in SPECS.items()
+}
+
+# Cada grupo representa um dos oito itens obrigatórios do enunciado da Sprint 3.
+COBERTURA_SPRINT_3 = (
+    (
+        '1. domínio e principais conceitos',
+        ('dominio', '## 1. Identificação e finalidade'),
+        ('dominio', '## 2. Linguagem e principais conceitos'),
+    ),
+    (
+        '2. entidades, objetos de valor e regras de negócio',
+        ('dominio', '## 4. Entidades e raízes de agregado'),
+        ('dominio', '## 5. Objetos de valor e modelos de leitura'),
+        ('dominio', '## 8. Regras de negócio e invariantes'),
+    ),
+    (
+        '3. serviços de domínio e repositórios',
+        ('dominio', '## 6. Serviços de domínio e de aplicação'),
+        ('dominio', '## 7. Contratos de repositórios'),
+    ),
+    (
+        '4. revisão da modelagem da Sprint 2',
+        ('dominio', '## 10. Revisão da modelagem da Sprint 2'),
+    ),
+    (
+        '5. arquitetura e responsabilidades dos componentes',
+        ('arquitetura', '## 3. Componentes, camadas e comunicação'),
+        ('arquitetura', '| Controller |'),
+        ('arquitetura', '| AutenticacaoService |'),
+        ('arquitetura', '| Repositories |'),
+    ),
+    (
+        '6. comunicação REST entre componentes',
+        ('arquitetura', '## 4. Contratos REST da baseline'),
+        ('arquitetura', 'POST /api/'),
+        ('arquitetura', 'GET /api/'),
+    ),
+    (
+        '7. justificativas de modelagem e arquitetura',
+        ('dominio', '## 11. Decisões e justificativas de modelagem'),
+        ('arquitetura', '## 2. Estilo arquitetural, stack e justificativas'),
+    ),
+    (
+        '8. diagramas de domínio e arquitetura',
+        ('dominio', '## 12. Diagrama de domínio'),
+        ('arquitetura', '## 9. Diagramas, rastreabilidade e decisões pendentes'),
+        ('arquitetura', '../../docs/diagramas/arquitetura.mmd'),
+        ('arquitetura', '../../docs/diagramas/registro-despesa.mmd'),
+    ),
+)
+for cobertura in COBERTURA_SPRINT_3:
+    titulo, *evidencias = cobertura
+    ausentes = [token for spec, token in evidencias if token not in conteudo_specs[spec]]
+    if ausentes:
+        ERROS.append(f'Cobertura ausente na Sprint 3 — {titulo}: {", ".join(ausentes)}')
+
+for historia in ('H1.1', 'H1.2', 'H1.3', 'H2.1', 'H3.1', 'H4.1', 'H5.1'):
+    for spec in ('visao', 'dominio'):
+        if historia not in conteudo_specs[spec]:
+            ERROS.append(f'História ausente na SPEC de {spec}: {historia}')
+
+for numero in range(1, 14):
+    regra = f'RN{numero:02d}'
+    if not re.search(rf'\b{regra}\b', conteudo_specs['dominio']):
+        ERROS.append(f'Regra ausente na SPEC de domínio: {regra}')
 
 for documento in DOCUMENTOS:
     if not documento.is_file():
@@ -95,6 +172,7 @@ if ERROS:
     print('\n'.join(ERROS), file=sys.stderr)
     sys.exit(1)
 print(
-    f'OK: {len(DOCUMENTOS)} documentos, links locais, 4 diagramas sincronizados, '
-    f'7 histórias rastreadas e {len(blocos_casos)} casos de teste documentados.'
+    f'OK: {len(DOCUMENTOS)} documentos, 3 specs da Sprint 3 com 8 itens, '
+    f'links locais, 4 diagramas sincronizados, 7 histórias, 13 regras de negócio '
+    f'e {len(blocos_casos)} casos de teste documentados.'
 )
