@@ -10,7 +10,8 @@ Projeto individual de Lucas Sampaio, do curso de Ciência da Computação da PUC
 | 2 — Classes e relacionamentos | [Modelo de classes, relacionamentos e justificativas](docs/sprint-2/modelagem-classes.md) | Diagrama visível no documento; [fonte Mermaid](docs/diagramas/classes.mmd) |
 | 3 — Domínio | [DDD, agregados, objetos de valor e regras de negócio](docs/sprint-3/modelagem-dominio.md) | Diagrama visível no documento; [fonte Mermaid](docs/diagramas/dominio.mmd) |
 | 3 — Arquitetura | [Componentes, comunicação REST e decisões](docs/sprint-3/arquitetura.md) | Diagramas visíveis no documento; fontes de [arquitetura](docs/diagramas/arquitetura.mmd) e [sequência](docs/diagramas/registro-despesa.mmd) |
-| Testes — Planejamento | [Casos de teste funcionais e de regras de negócio](docs/testes/casos-de-teste.md) | 13 casos positivos, negativos e de valores-limite; execução pendente do MVP |
+| Testes — Planejamento e execução | [Casos de teste funcionais e de regras de negócio](docs/testes/casos-de-teste.md) | 13 casos documentados; seis executados no recorte da Sprint 5 |
+| 5 — MVP funcional | [Implementação, testes e uso de IA](docs/sprint-5/implementacao-testes-e-ia.md) | Registro de despesa + dashboard mensal; [evidências](docs/sprint-5/evidencias/testes.md) |
 
 Consulte também o [glossário do negócio](GLOSSARY.md), a [matriz de continuidade entre as sprints](docs/rastreabilidade.md) e o [registro das decisões e pendências](docs/decisoes.md).
 
@@ -25,7 +26,8 @@ A documentação de DDD e SDD está organizada na raiz do repositório:
 ├── spec/
 │   ├── spec-000-visao-geral-sistema.md
 │   ├── spec-001-modelagem-dominio.md
-│   └── spec-002-arquitetura-meu-controle.md
+│   ├── spec-002-arquitetura-meu-controle.md
+│   └── spec-003-recorte-mvp-sprint-5.md
 ├── skill/
 │   └── leia-me.txt
 └── guardrails/
@@ -38,13 +40,35 @@ Os documentos apresentam contexto, personas, objetivos, regras, limites, visão 
 - [Visão geral do sistema](.agents/spec/spec-000-visao-geral-sistema.md).
 - [Modelagem do domínio](.agents/spec/spec-001-modelagem-dominio.md).
 - [Arquitetura do MeuControle](.agents/spec/spec-002-arquitetura-meu-controle.md).
+- [Recorte executável da Sprint 5](.agents/spec/spec-003-recorte-mvp-sprint-5.md).
 - [Reserva de skills](.agents/skill/leia-me.txt) e [reserva de guardrails](.agents/guardrails/leia-me.txt).
+
+## Executar o MVP da Sprint 5
+
+Pré-requisitos: Docker com Compose. Para executar banco, backend e frontend a partir da raiz:
+
+```bash
+docker compose up --build
+```
+
+Abra `http://localhost:5173`. A API também fica disponível diretamente em `http://localhost:3000`, embora o frontend use o proxy `/api`. O ambiente cria um usuário demo e as categorias `Alimentação`, `Transporte` e `Lazer`.
+
+Para executar toda a verificação, incluindo PostgreSQL real:
+
+```bash
+docker compose up -d db
+TEST_DATABASE_URL=postgres://meucontrole:meucontrole@localhost:5432/meucontrole ./scripts/verificar_sprint5.sh
+```
+
+Sem `TEST_DATABASE_URL`, o mesmo script executa documentação, testes unitários/HTTP/interface, typecheck e builds, informando que a integração foi ignorada.
+
+Para apagar o banco local e recriar o ambiente demo do zero, use `docker compose down -v` e depois `docker compose up --build`. Esse comando remove somente o volume Compose `meucontrole-db`; todas as despesas locais serão perdidas.
 
 ## Escopo e situação
 
-Esta entrega cobre as **Sprints 1, 2 e 3**, cujas atividades foram fornecidas. Os documentos descrevem o sistema a construir; não representam um MVP já implementado. Os enunciados específicos das Sprints 4 e 5 ainda não foram fornecidos. A matriz de continuidade orienta a especificação e a implementação futuras, sem declarar essas entregas concluídas.
+As Sprints 1–3 preservam a baseline do produto. Na Sprint 5, o recorte H2.1/H4.1 foi implementado como MVP: registro manual de despesa, categorias padrão e dashboard do mês corrente. O fluxo usa React → Express → PostgreSQL e pode ser reproduzido com Docker Compose.
 
-O MVP modelado contempla cadastro, login, recuperação de senha por e-mail, registro de despesa, categorias padrão e personalizadas, dashboard mensal e relatório por categoria do mês atual. Edição/exclusão de despesas, filtros livres, comparação entre meses e metas de orçamento ficam para evolução. As decisões de escopo estão justificadas na análise da Sprint 1.
+O escopo completo modelado também contempla cadastro, login, recuperação de senha, categorias personalizadas e relatório por categoria, mas essas partes **não estão implementadas**. O ambiente atual usa identidade demo fixa, HTTP local e não deve ser tratado como pronto para produção. Edição/exclusão, filtros livres, comparação entre meses e metas seguem como evolução.
 
 ## Base de requisitos
 
@@ -54,6 +78,6 @@ As histórias de usuário, os conceitos do negócio e os requisitos não funcion
 
 Os documentos são Markdown e os diagramas usam blocos `mermaid`, renderizados pelo GitHub. Cada diagrama também possui uma fonte `.mmd` editável. Ao alterar uma fonte, atualize o bloco correspondente no documento para manter as duas representações iguais.
 
-Execute `python3 scripts/verificar_documentacao.py` para verificar as três specs e os oito itens da atividade, links locais, histórias e regras rastreadas e sincronização dos diagramas. Isso verifica a integridade documental; não substitui a revisão das regras pelo autor.
+Execute `python3 scripts/verificar_documentacao.py` para verificar as specs, os artefatos da Sprint 5, links locais, histórias, regras, casos executados e sincronização dos diagramas. Use `./scripts/verificar_sprint5.sh` para incluir código, testes, typecheck e builds. Isso não substitui a revisão das regras pelo autor.
 
 Repositório do projeto: [meu-controle-eng-software-ii](https://github.com/ICEI-PUC-Minas-PPC-CC/meu-controle-eng-software-ii).

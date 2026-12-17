@@ -2,13 +2,13 @@
 
 ## 1. Objetivo, escopo e estado
 
-Definir a organização técnica que deve preservar as regras da [SPEC-001 — Modelagem do domínio](spec-001-modelagem-dominio.md) e atender ao escopo da [SPEC-000 — Visão geral](spec-000-visao-geral-sistema.md). Esta é uma arquitetura proposta; não descreve uma aplicação já implementada ou implantada.
+Definir a organização técnica que deve preservar as regras da [SPEC-001 — Modelagem do domínio](spec-001-modelagem-dominio.md) e atender ao escopo da [SPEC-000 — Visão geral](spec-000-visao-geral-sistema.md). A arquitetura continua sendo a baseline do produto completo; a [SPEC-003](spec-003-recorte-mvp-sprint-5.md) identifica as partes implementadas na Sprint 5 e as partes ainda planejadas.
 
 O documento estabelece responsabilidades, dependências, comunicação REST, persistência, transações e segurança para o MeuControle. O [domínio do problema](../documentos-dominio/dominio-problema.md) continua sendo a referência para linguagem e objetivos, enquanto esta especificação define como os componentes técnicos cooperam sem absorver regras de negócio indevidas.
 
 ## 2. Estilo arquitetural, stack e justificativas
 
-O sistema será um monólito modular em camadas, com interface web responsiva e API REST. A stack proposta é React/TypeScript no frontend, Node.js/TypeScript com Express no backend e PostgreSQL como banco relacional. Frontend e API serão publicados sob a mesma origem HTTPS. Versões, bibliotecas de persistência/gráficos, hospedagem e provedor de e-mail ainda serão fixados.
+O sistema é organizado como monólito modular em camadas, com interface web responsiva e API REST. A Sprint 5 fixou Node 22, React 19.3.1, Express 5.3.0, TypeScript 7.1.2, PostgreSQL 18 e Vitest 5.1.2. O ambiente local usa Nginx como origem da interface e proxy `/api`; HTTPS, hospedagem, gráficos e provedor de e-mail permanecem decisões da evolução completa.
 
 A escolha permite que um único desenvolvedor implemente e opere o MVP, mantendo regras isoladas de transporte e persistência. Transações locais e restrições relacionais atendem ao cadastro e à recuperação de senha. Microsserviços, filas distribuídas e totais sincronizados por eventos acrescentariam complexidade sem necessidade identificada neste escopo.
 
@@ -54,6 +54,8 @@ As setas contínuas mostram chamadas/dados. A seta pontilhada indica implementa�
 | Infraestrutura | SQL, migrações, hash, tokens, relógio e envio de e-mail. |
 
 Identidade/Acesso, Categorias, Despesas e Consultas Financeiras são módulos internos do mesmo contexto delimitado. As raízes de agregado referenciam outras raízes por ID. Dashboard e relatório são projeções de leitura; não possuem tabelas de totais independentes. Entidades não desenham gráficos nem acessam banco diretamente.
+
+Na Sprint 5, o middleware de sessão é substituído estritamente no ambiente demo por um middleware que injeta um UUID fixo configurado no servidor. Controllers e camadas posteriores continuam recebendo uma identidade não controlada pelo corpo da requisição. Esse adaptador não atende login, logout, expiração, CSRF ou uso multiusuário.
 
 ### 3.1 Regras de dependência entre componentes
 
@@ -143,7 +145,7 @@ sequenceDiagram
 
 Sessão inválida interrompe o fluxo antes do Service; categoria ausente ou de outra conta retorna 404; dados inválidos retornam 422. Uma falha na persistência não gera confirmação definitiva. Após o 201, o Frontend consulta novamente o dashboard, evitando manter um total paralelo como fonte de verdade.
 
-## 8. Organização proposta do código
+## 8. Organização do código
 
 ```text
 frontend/src/
@@ -155,7 +157,7 @@ backend/src/composition/
 backend/migrations/
 ```
 
-Essas pastas descrevem a organização futura do código e não fazem parte da criação exigida nesta atividade. A estrutura entregue agora está em `.agents/documentos-dominio`, `.agents/spec`, `.agents/skill` e `.agents/guardrails`.
+Essas pastas existem na Sprint 5 para o recorte H2.1/H4.1. O frontend consome somente HTTP; domínio e aplicação não importam Express ou PostgreSQL; adaptadores são ligados no ponto de composição.
 
 ## 9. Diagramas, rastreabilidade e decisões pendentes
 
@@ -163,4 +165,4 @@ As futuras verificações devem cobrir cálculos exatos, datas, unicidade, isola
 
 A [arquitetura da Sprint 3](../../docs/sprint-3/arquitetura.md) contém o detalhamento complementar. Os diagramas incorporados nesta especificação correspondem às fontes Mermaid de [arquitetura](../../docs/diagramas/arquitetura.mmd) e [sequência de registro](../../docs/diagramas/registro-despesa.mmd). Os [diagramas de classes](../../docs/sprint-2/modelagem-classes.md), o [modelo de domínio](../../docs/sprint-3/modelagem-dominio.md) e a [matriz](../../docs/rastreabilidade.md) preservam o encadeamento das decisões. Alterações nesta especificação exigem revisão desses documentos quando afetados.
 
-Permanecem pendentes para a etapa de implementação: versões exatas das bibliotecas, mecanismo de migração/consulta, biblioteca de gráficos, provedor de e-mail, hospedagem e parâmetros medidos de hash e limites de tentativas. Essas escolhas não alteram as fronteiras Controller → Service → domínio/Repository estabelecidas aqui.
+Permanecem pendentes para o produto completo: biblioteca de gráficos, provedor de e-mail, hospedagem, HTTPS, sessão, parâmetros medidos de hash, CSRF e limites de tentativas. Versões, migrações SQL e consulta do dashboard foram resolvidas para o recorte sem alterar as fronteiras Controller → Service → domínio/Repository.

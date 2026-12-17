@@ -13,6 +13,11 @@ As decisões abaixo foram propostas nesta entrega a partir dos requisitos anteri
 | D07 | Monólito modular, API REST, React/TypeScript, Node/Express e PostgreSQL. | Escopo pequeno, transações locais e separação de responsabilidades. | [Arquitetura](sprint-3/arquitetura.md) |
 | D08 | Sessão opaca em cookie; recuperação com token de uso único. | Revogação verificável no servidor e recuperação com validade limitada. | [Arquitetura](sprint-3/arquitetura.md) |
 | D09 | Documentação Markdown com Mermaid. | Revisão por diff e visualização no GitHub sem editor proprietário. | [README](../README.md) |
+| D10 | Sprint 5 implementa somente H2.1 e H4.1. | Entrega uma fatia vertical demonstrável sem declarar o sistema completo. | [SPEC-003](../.agents/spec/spec-003-recorte-mvp-sprint-5.md) |
+| D11 | Identidade demo fixa é fornecida no servidor. | Permite exercitar propriedade sem implementar autenticação; uso limitado ao ambiente local. | [SPEC-003](../.agents/spec/spec-003-recorte-mvp-sprint-5.md) |
+| D12 | Dinheiro usa string na API e centavos inteiros no domínio/banco. | Evita coerção e arredondamento de ponto flutuante. | [Implementação](sprint-5/implementacao-testes-e-ia.md) |
+| D13 | PostgreSQL reforça propriedade com FK composta. | Mantém a invariância mesmo diante de falha em outra camada. | [SPEC-003](../.agents/spec/spec-003-recorte-mvp-sprint-5.md) |
+| D14 | Dashboard é recalculado após criação. | Backend segue como fonte única do total e dos recentes. | [Implementação](sprint-5/implementacao-testes-e-ia.md) |
 
 ## Pendências para Sprint 4
 
@@ -21,10 +26,12 @@ As decisões abaixo foram propostas nesta entrega a partir dos requisitos anteri
 - Fixar versões das dependências, migrações, contratos de paginação/erros, custo de hash, política de tentativas e mecanismo CSRF.
 - Definir infraestrutura, serviço de e-mail, política de backup e cenários mensuráveis de RNF01–RNF06.
 
-## Pendências para Sprint 5
+## Resultado e pendências após a Sprint 5
 
-- Obter o enunciado, implementar conforme a especificação da Sprint 4 e registrar migrações, configuração de ambiente e instruções de execução.
-- Executar cenários de domínio, integração, navegação e qualidade com evidências e limitações reais. Nenhum resultado futuro deve ser declarado aprovado nesta entrega.
+- H2.1 e H4.1 foram implementadas e verificadas em domínio, aplicação, HTTP, PostgreSQL e interface.
+- H1.1–H1.3, criação de categorias em H3.1 e H5.1 continuam pendentes.
+- A identidade demo deve ser substituída por sessão real antes de qualquer implantação multiusuário.
+- RNF01–RNF06 exigem cenários e medições próprios; a execução funcional não os certifica.
 
 ## Repositório e entrega
 

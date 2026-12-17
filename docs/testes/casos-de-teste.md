@@ -8,11 +8,11 @@ Foram selecionadas as funcionalidades de cadastro, autenticação, recuperação
 
 ## 2. Estado da execução
 
-Na data de elaboração, 3 de novembro de 2026, o repositório contém a baseline de requisitos, domínio e arquitetura, mas não contém frontend, backend ou ambiente executável. A própria [visão geral do sistema](../../.agents/spec/spec-000-visao-geral-sistema.md) registra o estado como “sem MVP implementado”. Portanto:
+O planejamento original foi criado em 3 de novembro de 2026. Em 17 de dezembro de 2026, a Sprint 5 implementou o recorte H2.1/H4.1 descrito na [SPEC-003](../../.agents/spec/spec-003-recorte-mvp-sprint-5.md). O estado atual é:
 
-- **Resultado obtido:** não se aplica nesta entrega.
-- **Status de todos os casos:** não executado — aguardando implementação.
-- **Evidência disponível:** requisitos e regras citados em cada caso; não há evidência de execução a anexar.
+- **Aprovados no recorte:** CT-005, CT-006, CT-007, CT-008, CT-011 e a parte de dashboard de CT-012.
+- **Não executados:** CT-001–CT-004, CT-009, CT-010, CT-013 e a parte de relatório de CT-012, pois suas funcionalidades não pertencem ao MVP implementado.
+- **Evidências:** [execução automatizada](../sprint-5/evidencias/testes.md) e [fluxo REST/interface](../sprint-5/evidencias/api.md).
 
 Quando o MVP estiver disponível, cada execução deverá registrar data, versão ou commit testado, ambiente, executor, resultado obtido, status (`Aprovado`, `Reprovado` ou `Bloqueado`) e evidências, como capturas de tela, respostas da API ou logs sem dados sensíveis.
 
@@ -168,6 +168,12 @@ As duas senhas têm 12 caracteres e atendem ao limite mínimo da baseline.
 - A consulta da despesa retorna `200` com valor `0.01` e data `2026-11-03`.
 - O total mensal aumenta exatamente em `0.01`.
 
+**Resultado obtido:** os testes de domínio, Service, HTTP e PostgreSQL confirmaram `0.01` como 1 centavo, resposta `201`, consulta pelo ID e aumento exato do dashboard, sem `usuarioId` no cliente.
+
+**Status:** Aprovado.
+
+**Evidência:** [suíte e integração CT-005](../sprint-5/evidencias/testes.md).
+
 ### CT-006 — Rejeitar valores de despesa inválidos
 
 - **Requisito relacionado:** H2.1; RN03.
@@ -188,6 +194,12 @@ As duas senhas têm 12 caracteres e atendem ao limite mínimo da baseline.
 - Nenhuma despesa é persistida.
 - Total e listas permanecem inalterados após cada tentativa.
 
+**Resultado obtido:** `0.00`, `-0.01` e `1.999` foram recusados com código de domínio `VALOR_INVALIDO`, sem item no Repository; o teste de interface também preservou o resumo após erro `422`.
+
+**Status:** Aprovado.
+
+**Evidência:** [suíte CT-006](../sprint-5/evidencias/testes.md) e [resposta REST inválida](../sprint-5/evidencias/api.md).
+
 ### CT-007 — Impedir uso de categoria de outra conta
 
 - **Requisito relacionado:** H2.1 e H3.1; RN02 — isolamento; RN04 — categoria do mesmo proprietário.
@@ -207,6 +219,12 @@ As duas senhas têm 12 caracteres e atendem ao limite mínimo da baseline.
 - A API retorna `404`, sem confirmar se a categoria existe nem revelar nome ou proprietário.
 - Nenhuma despesa é persistida para Ana ou Bruno.
 - Os totais das duas contas permanecem inalterados.
+
+**Resultado obtido:** o Service e a API ocultaram categoria alheia como `404` e não persistiram despesa; no PostgreSQL, a FK composta recusou diretamente a associação cruzada com erro de integridade. A criação de categorias de H3.1 não foi exercitada.
+
+**Status:** Aprovado no recorte H2.1.
+
+**Evidência:** [testes de isolamento CT-007](../sprint-5/evidencias/testes.md).
 
 ### CT-008 — Validar data e tamanho da descrição
 
@@ -235,6 +253,12 @@ As duas senhas têm 12 caracteres e atendem ao limite mínimo da baseline.
 - Somente A e B são persistidas, preservando exatamente data e descrição recebidas.
 - C, D e E não alteram despesas nem total mensal.
 - Nenhuma validação depende do fuso do computador do cliente.
+
+**Resultado obtido:** testes automatizados aceitaram data passada e descrição com 255 caracteres; rejeitaram data futura, `2026-02-30` e 256 caracteres. A virada `02:59Z/03:00Z` confirmou o calendário de `America/Sao_Paulo`.
+
+**Status:** Aprovado.
+
+**Evidência:** [testes de datas e limites CT-008](../sprint-5/evidencias/testes.md).
 
 ### CT-009 — Normalizar categoria e limitar duplicidade à conta
 
@@ -299,6 +323,12 @@ As duas senhas têm 12 caracteres e atendem ao limite mínimo da baseline.
 - A lista contém exatamente dez despesas: E03–E12, em data decrescente.
 - E11 e E12 mantêm a mesma ordem nas duas respostas, demonstrando desempate determinístico por ID.
 
+**Resultado obtido:** o teste do `ConsultaFinanceiraService` somou doze despesas do mês como `12.00`, excluiu `100.00` de outubro e devolveu exatamente dez recentes em ordem determinística. O Repository PostgreSQL usa a mesma ordenação e uma consulta para total/lista.
+
+**Status:** Aprovado.
+
+**Evidência:** [suíte de dashboard CT-011](../sprint-5/evidencias/testes.md).
+
 ### CT-012 — Exibir dashboard e relatório vazios sem erro
 
 - **Requisito relacionado:** H4.1 e H5.1; RN10 — total zero, listas vazias e ausência de divisão por zero.
@@ -319,6 +349,12 @@ As duas senhas têm 12 caracteres e atendem ao limite mínimo da baseline.
 - Dashboard e relatório apresentam total `0.00`; recentes e itens por categoria são listas vazias.
 - Não há percentual `NaN`, infinito, divisão por zero ou erro de renderização.
 - A interface apresenta estado vazio informativo, sem sugerir falha do sistema.
+
+**Resultado obtido:** `GET /api/dashboard` retornou `200`, `total: "0.00"` e `recentes: []`; o teste React confirmou `R$ 0,00` e o estado vazio. A rota e a tela de relatório por categoria não foram implementadas nem executadas.
+
+**Status:** Aprovado no recorte H4.1; H5.1 não executado.
+
+**Evidência:** [backend e interface CT-012](../sprint-5/evidencias/testes.md).
 
 ### CT-013 — Agregar relatório e percentuais com aritmética exata
 
@@ -342,22 +378,22 @@ As duas senhas têm 12 caracteres e atendem ao limite mínimo da baseline.
 - A soma dos grupos é `20.00`, a soma dos percentuais exibidos é `100.00%` e os detalhes de cada categoria contêm apenas os registros próprios do mês atual.
 - Não ocorre perda de centavos ou divergência entre dashboard, grupos e detalhes.
 
-## 6. Registro futuro de execução
+## 6. Registro de execução
 
 Copiar uma linha por caso e por ambiente executado. Links de evidência devem apontar para arquivos versionados sem credenciais, cookies, tokens ou dados pessoais reais.
 
 | Caso | Data/hora | Commit testado | Ambiente | Executor | Resultado obtido | Status | Evidência |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-001 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-002 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-003 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-004 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-005 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-006 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-007 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-008 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-009 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-010 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-011 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-012 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
-| CT-013 | — | — | — | — | Não executado: MVP ausente | Não executado | — |
+| CT-001 | — | — | — | — | Cadastro fora do recorte | Não executado | — |
+| CT-002 | — | — | — | — | Cadastro fora do recorte | Não executado | — |
+| CT-003 | — | — | — | — | Autenticação fora do recorte | Não executado | — |
+| CT-004 | — | — | — | — | Recuperação fora do recorte | Não executado | — |
+| CT-005 | 17/12/2026 | `e6c0d66` | Node 22 + PostgreSQL 18 | Codex, revisado pelo autor | 1 centavo persistido e refletido no dashboard | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
+| CT-006 | 17/12/2026 | `e6c0d66` | Vitest + HTTP/interface | Codex, revisado pelo autor | três valores rejeitados sem persistência | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
+| CT-007 | 17/12/2026 | `e6c0d66` | Service + HTTP + PostgreSQL 18 | Codex, revisado pelo autor | 404 uniforme e FK composta ativa | Aprovado H2.1 | [testes](../sprint-5/evidencias/testes.md) |
+| CT-008 | 17/12/2026 | `e6c0d66` | Domínio + Service | Codex, revisado pelo autor | limites de data/descrição e fuso confirmados | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
+| CT-009 | — | — | — | — | Criação de categoria fora do recorte | Não executado | — |
+| CT-010 | — | — | — | — | Criação de categoria fora do recorte | Não executado | — |
+| CT-011 | 17/12/2026 | `e6c0d66` | Service + PostgreSQL 18 | Codex, revisado pelo autor | total mensal exato e dez recentes | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
+| CT-012 | 17/12/2026 | `e6c0d66` | API + React | Codex, revisado pelo autor | dashboard vazio correto; relatório não executado | Aprovado H4.1 | [testes](../sprint-5/evidencias/testes.md) |
+| CT-013 | — | — | — | — | Relatório fora do recorte | Não executado | — |

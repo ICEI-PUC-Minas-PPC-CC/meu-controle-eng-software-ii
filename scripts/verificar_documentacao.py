@@ -13,6 +13,7 @@ SPECS = {
     'visao': BASE_AGENTS / 'spec' / 'spec-000-visao-geral-sistema.md',
     'dominio': BASE_AGENTS / 'spec' / 'spec-001-modelagem-dominio.md',
     'arquitetura': BASE_AGENTS / 'spec' / 'spec-002-arquitetura-meu-controle.md',
+    'mvp': BASE_AGENTS / 'spec' / 'spec-003-recorte-mvp-sprint-5.md',
 }
 DIAGRAMAS = {
     'classes.mmd': ('docs/sprint-2/modelagem-classes.md',),
@@ -31,6 +32,13 @@ DIAGRAMAS = {
 }
 ERROS = []
 
+ARTEFATOS_SPRINT_5 = (
+    ROOT / 'docs' / 'sprint-5' / 'implementacao-testes-e-ia.md',
+    ROOT / 'docs' / 'sprint-5' / 'evidencias' / 'testes.md',
+    ROOT / 'docs' / 'sprint-5' / 'evidencias' / 'api.md',
+    ROOT / 'docs' / 'sprint-5' / 'roteiro-demonstracao.md',
+)
+
 if (ROOT / 'agents').exists():
     ERROS.append('Estrutura duplicada: use somente .agents/ na raiz')
 
@@ -39,12 +47,19 @@ for caminho in (
     'spec/spec-000-visao-geral-sistema.md',
     'spec/spec-001-modelagem-dominio.md',
     'spec/spec-002-arquitetura-meu-controle.md',
+    'spec/spec-003-recorte-mvp-sprint-5.md',
     'skill/leia-me.txt',
     'guardrails/leia-me.txt',
 ):
     arquivo = BASE_AGENTS / caminho
     if not arquivo.is_file() or not arquivo.read_text(encoding='utf-8').strip():
         ERROS.append(f'Arquivo DDD/SDD ausente ou vazio: {caminho}')
+
+for arquivo in ARTEFATOS_SPRINT_5:
+    if not arquivo.is_file() or not arquivo.read_text(encoding='utf-8').strip():
+        ERROS.append(
+            f'Artefato da Sprint 5 ausente ou vazio: {arquivo.relative_to(ROOT)}'
+        )
 
 for arquivo in BASE_AGENTS.rglob('*'):
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+)?', arquivo.name):
@@ -108,6 +123,21 @@ for cobertura in COBERTURA_SPRINT_3:
     ausentes = [token for spec, token in evidencias if token not in conteudo_specs[spec]]
     if ausentes:
         ERROS.append(f'Cobertura ausente na Sprint 3 — {titulo}: {", ".join(ausentes)}')
+
+COBERTURA_SPRINT_5 = (
+    ('recorte H2.1/H4.1', 'H2.1', 'H4.1', 'Fora do recorte'),
+    ('arquitetura executável', 'Controller', 'Service', 'Repository', 'PostgreSQL'),
+    ('contratos HTTP', 'GET /api/categorias', 'POST /api/despesas', 'GET /api/dashboard'),
+    ('regras implementadas', 'RN02', 'RN03', 'RN04', 'RN05', 'RN08', 'RN10', 'RN13'),
+    ('rastreabilidade', 'CT-005', 'CT-006', 'CT-007', 'CT-008', 'CT-011', 'CT-012'),
+    ('limitações', 'usuário de demonstração', 'não implementad'),
+)
+for titulo, *tokens in COBERTURA_SPRINT_5:
+    ausentes = [token for token in tokens if token.lower() not in conteudo_specs['mvp'].lower()]
+    if ausentes:
+        ERROS.append(
+            f'Cobertura ausente na SPEC-003 — {titulo}: {", ".join(ausentes)}'
+        )
 
 for historia in ('H1.1', 'H1.2', 'H1.3', 'H2.1', 'H3.1', 'H4.1', 'H5.1'):
     for spec in ('visao', 'dominio'):
@@ -186,11 +216,39 @@ for campo in (
             f'({quantidade}/{len(blocos_casos)})'
         )
 
+for identificador in ('CT-005', 'CT-006', 'CT-007', 'CT-008', 'CT-011', 'CT-012'):
+    correspondencia = re.search(
+        rf'^### {re.escape(identificador)} — .*?(?=^### CT-\d{{3}} — |^## 6\.|\Z)',
+        conteudo_casos,
+        re.M | re.S,
+    )
+    if correspondencia is None or '**Status:** Aprovado' not in correspondencia.group(0):
+        ERROS.append(f'Caso executado sem status Aprovado: {identificador}')
+
+tokens_readme = (
+    'docker compose up --build',
+    'http://localhost:5173',
+    './scripts/verificar_sprint5.sh',
+    'Sprint 5',
+)
+conteudo_readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+for token in tokens_readme:
+    if token not in conteudo_readme:
+        ERROS.append(f'Instrução da Sprint 5 ausente no README: {token}')
+
+if (ROOT / 'docs' / 'sprint-5' / 'implementacao-testes-e-ia.md').is_file():
+    implementacao = (
+        ROOT / 'docs' / 'sprint-5' / 'implementacao-testes-e-ia.md'
+    ).read_text(encoding='utf-8')
+    for token in ('Codex', 'RED', 'GREEN', 'spec-003-recorte-mvp-sprint-5.md'):
+        if token not in implementacao:
+            ERROS.append(f'Registro de IA incompleto: {token}')
+
 if ERROS:
     print('\n'.join(ERROS), file=sys.stderr)
     sys.exit(1)
 print(
-    f'OK: {len(DOCUMENTOS)} documentos, 3 specs da Sprint 3 com 8 itens, '
+    f'OK: {len(DOCUMENTOS)} documentos, 3 specs da Sprint 3 com 8 itens e SPEC-003 da Sprint 5, '
     f'links locais, 4 fontes Mermaid em 7 incorporações, 7 histórias, 13 regras de negócio '
     f'e {len(blocos_casos)} casos de teste documentados.'
 )

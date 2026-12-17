@@ -5,7 +5,7 @@
 - Sistema: MeuControle — finanças pessoais.
 - Autor: Lucas Sampaio; projeto individual.
 - Disciplina: Engenharia de Software II — PUC Minas.
-- Estado: baseline de análise e especificação; sem MVP implementado.
+- Estado: baseline completa; recorte executável da Sprint 5 implementa H2.1 e H4.1 para um usuário de demonstração.
 - Referência de negócio: [domínio do problema](../documentos-dominio/dominio-problema.md).
 
 ## Problema e proposta de valor
@@ -25,6 +25,10 @@ Pessoas esquecem pequenos gastos e encontram dificuldade em manter ferramentas c
 | H5.1 | Consultar relatório por categoria. | Totais e gráfico consistentes com o dashboard; consulta aos registros de uma categoria. | RN09, RN10, RN13 |
 
 As histórias completas e responsabilidades estão na [Sprint 1](../../docs/sprint-1/analise-requisitos.md). Os IDs de regras referem-se à [SPEC-001 — Modelagem do domínio](spec-001-modelagem-dominio.md); não estabelecem uma segunda numeração.
+
+### Estado de implementação na Sprint 5
+
+Somente H2.1 e H4.1 estão implementadas ponta a ponta, com a listagem das categorias padrão necessária ao formulário. H1.1–H1.3, a criação de categorias de H3.1 e H5.1 continuam especificadas, mas não implementadas. A [SPEC-003 — Recorte do MVP da Sprint 5](spec-003-recorte-mvp-sprint-5.md) define a identidade demo, os contratos efetivos, as regras verificadas e as limitações.
 
 ## Jornada principal
 
@@ -52,7 +56,7 @@ Edição e exclusão de despesas, filtros livres, comparação entre meses e met
 | RNF05 | Compatibilidade com Chrome, Firefox e Safari recentes. | Fluxos de navegação executados nas versões registradas. |
 | RNF06 | Permitir crescimento para 10.000 usuários ativos. | Definir atividade/concorrência e executar ensaio de capacidade. |
 
-As metas ainda não foram verificadas em software funcional.
+As metas não foram certificadas. A Sprint 5 comprova funcionalidade e correção do recorte, não desempenho, disponibilidade, capacidade ou compatibilidade ampla.
 
 ## Organização para DDD e SDD
 
@@ -60,6 +64,7 @@ As metas ainda não foram verificadas em software funcional.
 - Este arquivo define a visão geral e os limites do produto.
 - [SPEC-001 — Modelagem do domínio](spec-001-modelagem-dominio.md) define entidades, objetos de valor, regras, serviços e repositórios.
 - [SPEC-002 — Arquitetura do MeuControle](spec-002-arquitetura-meu-controle.md) define a organização técnica, as responsabilidades dos componentes e sua comunicação REST.
+- [SPEC-003 — Recorte do MVP da Sprint 5](spec-003-recorte-mvp-sprint-5.md) registra a parte executável, sua rastreabilidade e as diferenças justificadas em relação à baseline.
 - `skill` e `guardrails` ficam reservados para as próximas atividades, com arquivos de texto que permitem seu versionamento.
 
 No desenvolvimento orientado por especificações, cada funcionalidade deverá ter contrato, validações, fluxos alternativos e critérios de aceite antes da implementação correspondente. A rastreabilidade seguirá história → regra → especificação → código → evidência. A existência desta estrutura ainda não significa que todas as especificações funcionais estejam concluídas.
@@ -68,4 +73,4 @@ No desenvolvimento orientado por especificações, cada funcionalidade deverá t
 
 Antes de implementar uma funcionalidade, detalhar entradas/saídas, erros, invariantes, comportamento de interface e cenários verificáveis. Após implementar, registrar arquivos alterados e evidências na [matriz de continuidade](../../docs/rastreabilidade.md). Mudanças de escopo devem atualizar domínio, especificação e diagramas afetados.
 
-As Sprints 4 e 5 dependem dos enunciados específicos e do detalhamento funcional. A stack, os controles de acesso e os contratos propostos estão na arquitetura; versões de bibliotecas, hospedagem e provedor de e-mail permanecem pendentes.
+A Sprint 5 fixou a stack e implementou o fluxo H2.1 → H4.1 em ambiente local. Hospedagem, autenticação, e-mail e os demais fluxos permanecem pendentes e não são implicitamente atendidos pelo usuário demo.
