@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: meucontrole
+      POSTGRES_USER: meucontrole
+      POSTGRES_PASSWORD: meucontrole
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meucontrole -d meucontrole"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - meucontrole-db:/var/lib/postgresql
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgres://meucontrole:meucontrole@db:5432/meucontrole
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  meucontrole-db:
