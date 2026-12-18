@@ -388,12 +388,12 @@ Copiar uma linha por caso e por ambiente executado. Links de evidência devem ap
 | CT-002 | — | — | — | — | Cadastro fora do recorte | Não executado | — |
 | CT-003 | — | — | — | — | Autenticação fora do recorte | Não executado | — |
 | CT-004 | — | — | — | — | Recuperação fora do recorte | Não executado | — |
-| CT-005 | 17/12/2026 | `e6c0d66` | Node 22 + PostgreSQL 18 | Codex, revisado pelo autor | 1 centavo persistido e refletido no dashboard | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
-| CT-006 | 17/12/2026 | `e6c0d66` | Vitest + HTTP/interface | Codex, revisado pelo autor | três valores rejeitados sem persistência | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
-| CT-007 | 17/12/2026 | `e6c0d66` | Service + HTTP + PostgreSQL 18 | Codex, revisado pelo autor | 404 uniforme e FK composta ativa | Aprovado H2.1 | [testes](../sprint-5/evidencias/testes.md) |
-| CT-008 | 17/12/2026 | `e6c0d66` | Domínio + Service | Codex, revisado pelo autor | limites de data/descrição e fuso confirmados | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
+| CT-005 | 18/12/2026 | `21dd596` | Node 22 + PostgreSQL 18 | Codex, revisado pelo autor | 1 centavo persistido e refletido no dashboard | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
+| CT-006 | 18/12/2026 | `21dd596` | Vitest + HTTP/interface | Codex, revisado pelo autor | três valores rejeitados sem persistência | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
+| CT-007 | 18/12/2026 | `21dd596` | Service + HTTP + PostgreSQL 18 isolado | Codex, revisado pelo autor | 404 uniforme e FK composta ativa | Aprovado H2.1 | [testes](../sprint-5/evidencias/testes.md) |
+| CT-008 | 18/12/2026 | `21dd596` | Domínio + Service | Codex, revisado pelo autor | limites de data/descrição e fuso confirmados | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
 | CT-009 | — | — | — | — | Criação de categoria fora do recorte | Não executado | — |
 | CT-010 | — | — | — | — | Criação de categoria fora do recorte | Não executado | — |
-| CT-011 | 17/12/2026 | `e6c0d66` | Service + PostgreSQL 18 | Codex, revisado pelo autor | total mensal exato e dez recentes | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
-| CT-012 | 17/12/2026 | `e6c0d66` | API + React | Codex, revisado pelo autor | dashboard vazio correto; relatório não executado | Aprovado H4.1 | [testes](../sprint-5/evidencias/testes.md) |
+| CT-011 | 18/12/2026 | `21dd596` | Service + PostgreSQL 18 isolado | Codex, revisado pelo autor | total mensal exato e dez recentes | Aprovado | [testes](../sprint-5/evidencias/testes.md) |
+| CT-012 | 18/12/2026 | `21dd596` | API + React | Codex, revisado pelo autor | dashboard vazio correto; relatório não executado | Aprovado H4.1 | [testes](../sprint-5/evidencias/testes.md) |
 | CT-013 | — | — | — | — | Relatório fora do recorte | Não executado | — |

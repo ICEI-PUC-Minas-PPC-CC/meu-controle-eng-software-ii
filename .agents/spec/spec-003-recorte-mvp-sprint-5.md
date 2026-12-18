@@ -29,6 +29,7 @@ Critérios:
 - a data não pode ser futura ou inexistente e a descrição tem no máximo 255 caracteres;
 - o botão fica indisponível durante o envio, evitando dois POSTs por clique repetido;
 - depois do `201`, o frontend consulta novamente o dashboard, em vez de calcular um total paralelo.
+- se o `201` for confirmado e somente a consulta seguinte falhar, o formulário é limpo e a nova tentativa repete apenas o dashboard; a despesa não é enviada novamente.
 
 ### 3.2 Dashboard mensal — H4.1
 
