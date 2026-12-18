@@ -10,8 +10,10 @@ import { migrar } from '../../src/infrastructure/database/migrar.js';
 import { CategoriaRepositoryPg } from '../../src/infrastructure/repositories/categoria-repository-pg.js';
 import { ConsultaFinanceiraRepositoryPg } from '../../src/infrastructure/repositories/consulta-financeira-repository-pg.js';
 import { DespesaRepositoryPg } from '../../src/infrastructure/repositories/despesa-repository-pg.js';
+import { validarUrlBancoDescartavel } from '../support/banco-teste-seguro.js';
 
-const url = process.env.TEST_DATABASE_URL;
+const urlInformada = process.env.TEST_DATABASE_URL;
+const url = urlInformada ? validarUrlBancoDescartavel(urlInformada) : undefined;
 const ANA = '11111111-1111-4111-8111-111111111111';
 const BRUNO = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const CATEGORIA_BRUNO = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';

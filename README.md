@@ -45,7 +45,7 @@ Os documentos apresentam contexto, personas, objetivos, regras, limites, visão 
 
 ## Executar o MVP da Sprint 5
 
-Pré-requisitos: Docker com Compose. Para executar banco, backend e frontend a partir da raiz:
+Pré-requisitos para executar a aplicação: Docker com Compose. Para executar banco, backend e frontend a partir da raiz:
 
 ```bash
 docker compose up --build
@@ -53,14 +53,24 @@ docker compose up --build
 
 Abra `http://localhost:5173`. A API também fica disponível diretamente em `http://localhost:3000`, embora o frontend use o proxy `/api`. O ambiente cria um usuário demo e as categorias `Alimentação`, `Transporte` e `Lazer`.
 
-Para executar toda a verificação, incluindo PostgreSQL real:
+Para executar a verificação no host, também são necessários Node.js 22, npm e Python 3. Em um clone novo, instale as dependências e suba o banco **descartável** de testes na porta 5433:
 
 ```bash
-docker compose up -d db
-TEST_DATABASE_URL=postgres://meucontrole:meucontrole@localhost:5432/meucontrole ./scripts/verificar_sprint5.sh
+npm ci
+docker compose --profile test up -d db-test
+TEST_DATABASE_URL=postgres://meucontrole:meucontrole@localhost:5433/meucontrole_test \
+  ./scripts/verificar_sprint5.sh
 ```
 
-Sem `TEST_DATABASE_URL`, o mesmo script executa documentação, testes unitários/HTTP/interface, typecheck e builds, informando que a integração foi ignorada.
+O teste recusa bancos cujo nome não termine em `_test`, porque recria o schema. Assim, a verificação não apaga as despesas do banco `meucontrole` usado pela demonstração. Sem `TEST_DATABASE_URL`, o mesmo script executa documentação, testes unitários/HTTP/interface, typecheck e builds, informando que a integração foi ignorada.
+
+Para desenvolvimento fora dos contêineres, depois de `npm ci` e `docker compose up -d db`, use dois terminais:
+
+```bash
+DATABASE_URL=postgres://meucontrole:meucontrole@localhost:5432/meucontrole \
+  npm run dev -w backend
+VITE_API_PROXY_TARGET=http://localhost:3000 npm run dev -w frontend
+```
 
 Para apagar o banco local e recriar o ambiente demo do zero, use `docker compose down -v` e depois `docker compose up --build`. Esse comando remove somente o volume Compose `meucontrole-db`; todas as despesas locais serão perdidas.
 

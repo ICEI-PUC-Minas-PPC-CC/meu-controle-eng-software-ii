@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsx watch src/main.ts",
-    "start": "node dist/main.js",
+    "start": "node dist/src/main.js",
     "test": "vitest",
     "test:db": "vitest --run tests/integration/postgres.test.ts",
     "typecheck": "tsc --noEmit"

@@ -162,7 +162,7 @@ main {
   font-weight: 650;
 }
 
-.feedback span {
+.feedback-mark {
   display: grid;
   flex: 0 0 auto;
   width: 22px;
@@ -191,6 +191,36 @@ main {
 
 .feedback-erro span {
   background: var(--red);
+}
+
+.feedback-aviso {
+  color: #714b00;
+  background: #fffbeb;
+  border-color: #e8c66a;
+}
+
+.feedback-aviso .feedback-mark {
+  background: #a56700;
+}
+
+.feedback p {
+  flex: 1;
+  margin: 0;
+}
+
+.feedback button {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.7rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.feedback button:disabled {
+  opacity: 0.6;
 }
 
 .control-desk {

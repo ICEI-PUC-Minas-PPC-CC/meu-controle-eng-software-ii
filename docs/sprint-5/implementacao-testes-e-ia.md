@@ -27,7 +27,7 @@ Dinheiro atravessa a API como string decimal, o domínio o representa em `bigint
 
 ## Testes e revisão
 
-O desenvolvimento usou ciclos RED → GREEN. Foram criados testes de domínio, Services com Repositories em memória, API Express, adaptadores com PostgreSQL real e interface React. O script `scripts/verificar_sprint5.sh` executa documentação, testes, typecheck, builds e, quando `TEST_DATABASE_URL` está definida, a integração real.
+O desenvolvimento usou ciclos RED → GREEN. Foram criados testes de domínio, Services com Repositories em memória, API Express, adaptadores com PostgreSQL real e interface React. O script `scripts/verificar_sprint5.sh` executa documentação, testes, typecheck, builds e, quando `TEST_DATABASE_URL` está definida, a integração real. A URL é aceita somente quando o nome do banco termina em `_test`; o Compose fornece `meucontrole_test` na porta 5433, separado do banco persistente da demonstração.
 
 A revisão de aderência conferiu:
 
@@ -37,6 +37,7 @@ A revisão de aderência conferiu:
 - respostas `500` não expõem SQL, stack ou mensagem interna;
 - frontend não calcula o total: ele refaz `GET /api/dashboard` após o `201`;
 - falha de registro preserva o resumo já confirmado.
+- se o registro for confirmado e somente a recarga falhar, o formulário é limpo e a interface oferece repetir apenas o dashboard, evitando duplicidade.
 
 Resultados e ambiente estão em [evidência de testes](evidencias/testes.md) e [evidência da API](evidencias/api.md).
 

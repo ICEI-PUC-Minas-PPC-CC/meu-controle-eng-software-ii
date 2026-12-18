@@ -145,6 +145,44 @@ describe('App', () => {
     expect(mocks.consultarDashboard).toHaveBeenCalledTimes(1);
   });
 
+  it('confirma o POST mesmo se a atualização falhar e repete somente o dashboard', async () => {
+    const user = userEvent.setup();
+    mocks.consultarDashboard
+      .mockResolvedValueOnce(dashboardVazio)
+      .mockRejectedValueOnce(new ErroApi(503, 'Resumo temporariamente indisponível.'))
+      .mockResolvedValueOnce({
+        periodo: { inicio: '2026-12-01', fimExclusivo: '2027-01-01' },
+        total: '12.50',
+        recentes: [
+          {
+            id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            categoria,
+            valor: '12.50',
+            data: '2026-12-17',
+            descricao: null,
+          },
+        ],
+      });
+
+    render(<App />);
+    await screen.findByRole('option', { name: 'Alimentação' });
+    await user.selectOptions(screen.getByLabelText('Categoria'), categoria.id);
+    await user.type(screen.getByLabelText('Valor'), '12.50');
+    await user.click(screen.getByRole('button', { name: 'Registrar despesa' }));
+
+    expect(
+      await screen.findByText('Despesa registrada, mas o resumo não pôde ser atualizado.'),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Valor')).toHaveValue('');
+    expect(mocks.registrarDespesa).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: 'Atualizar resumo' }));
+
+    expect(await screen.findByLabelText('Total do mês: R$ 12,50')).toBeInTheDocument();
+    expect(mocks.registrarDespesa).toHaveBeenCalledTimes(1);
+    expect(mocks.consultarDashboard).toHaveBeenCalledTimes(3);
+  });
+
   it('oferece nova tentativa quando a carga inicial falha', async () => {
     const user = userEvent.setup();
     mocks.listarCategorias

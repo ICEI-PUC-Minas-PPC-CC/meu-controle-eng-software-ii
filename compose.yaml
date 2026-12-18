@@ -15,6 +15,23 @@ services:
     volumes:
       - meucontrole-db:/var/lib/postgresql
 
+  db-test:
+    image: postgres:18-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: meucontrole_test
+      POSTGRES_USER: meucontrole
+      POSTGRES_PASSWORD: meucontrole
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meucontrole -d meucontrole_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    tmpfs:
+      - /var/lib/postgresql
+
   backend:
     build:
       context: .

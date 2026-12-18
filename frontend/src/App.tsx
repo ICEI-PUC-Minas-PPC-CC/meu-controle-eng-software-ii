@@ -15,7 +15,11 @@ export function App() {
   const [carregando, setCarregando] = useState(true);
   const [erroInicial, setErroInicial] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const [mensagem, setMensagem] = useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
+  const [atualizandoResumo, setAtualizandoResumo] = useState(false);
+  const [mensagem, setMensagem] = useState<{
+    tipo: 'sucesso' | 'erro' | 'aviso';
+    texto: string;
+  } | null>(null);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -44,19 +48,46 @@ export function App() {
     setMensagem(null);
 
     try {
-      await registrarDespesa(input);
-      const resumoAtualizado = await consultarDashboard();
-      setDashboard(resumoAtualizado);
-      setMensagem({
-        tipo: 'sucesso',
-        texto: 'Despesa registrada. O resumo do mês foi atualizado.',
-      });
+      try {
+        await registrarDespesa(input);
+      } catch (erro) {
+        setMensagem({ tipo: 'erro', texto: mensagemDoErro(erro) });
+        return false;
+      }
+
+      try {
+        const resumoAtualizado = await consultarDashboard();
+        setDashboard(resumoAtualizado);
+        setMensagem({
+          tipo: 'sucesso',
+          texto: 'Despesa registrada. O resumo do mês foi atualizado.',
+        });
+      } catch {
+        setMensagem({
+          tipo: 'aviso',
+          texto: 'Despesa registrada, mas o resumo não pôde ser atualizado.',
+        });
+      }
       return true;
-    } catch (erro) {
-      setMensagem({ tipo: 'erro', texto: mensagemDoErro(erro) });
-      return false;
     } finally {
       setEnviando(false);
+    }
+  }
+
+  async function atualizarResumo() {
+    if (atualizandoResumo) return;
+    setAtualizandoResumo(true);
+    try {
+      const resumoAtualizado = await consultarDashboard();
+      setDashboard(resumoAtualizado);
+      setMensagem({ tipo: 'sucesso', texto: 'Resumo mensal atualizado.' });
+    } catch {
+      setMensagem({
+        tipo: 'aviso',
+        texto: 'Despesa registrada, mas o resumo não pôde ser atualizado.',
+      });
+    } finally {
+      setAtualizandoResumo(false);
     }
   }
 
@@ -103,8 +134,19 @@ export function App() {
                 className={`feedback feedback-${mensagem.tipo}`}
                 role={mensagem.tipo === 'erro' ? 'alert' : 'status'}
               >
-                <span aria-hidden="true">{mensagem.tipo === 'sucesso' ? '✓' : '!'}</span>
-                {mensagem.texto}
+                <span className="feedback-mark" aria-hidden="true">
+                  {mensagem.tipo === 'sucesso' ? '✓' : '!'}
+                </span>
+                <p>{mensagem.texto}</p>
+                {mensagem.tipo === 'aviso' && (
+                  <button
+                    type="button"
+                    onClick={() => void atualizarResumo()}
+                    disabled={atualizandoResumo}
+                  >
+                    {atualizandoResumo ? 'Atualizando…' : 'Atualizar resumo'}
+                  </button>
+                )}
               </div>
             )}
             <div className="control-desk">
